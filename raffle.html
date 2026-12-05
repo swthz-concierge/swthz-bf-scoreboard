@@ -31,7 +31,7 @@
   .row:last-child { border-bottom:0; }
   .dot { width:14px; height:14px; border-radius:50%; flex:0 0 auto; }
   .row .nm { flex:1; } .row .ct { font-variant-numeric:tabular-nums; font-weight:800; min-width:48px; text-align:right; }
-  .row .od { color:var(--muted); font-size:12px; min-width:44px; text-align:right; }
+  .row .od { font-variant-numeric:tabular-nums; font-weight:800; min-width:56px; text-align:right; }
   .row.out { opacity:.35; }
   .row.win { background:rgba(232,182,76,.14); border-radius:10px; } .row.win .nm, .row.win .ct { color:var(--gold); }
   .status { display:inline-block; font-size:11px; font-weight:700; padding:3px 9px; border-radius:99px; margin-left:6px; letter-spacing:.08em; }
@@ -50,7 +50,7 @@
 <main>
   <div class="brand">SWTHZ</div>
   <h1>Four Seasons Massage Wheel Spin 💆‍♀️</h1>
-  <p class="sub">Every sale = 1 spot on the wheel, so more sales = a bigger slice. Live spin <b>Sat, Dec 5 at 10:00 AM (AZ)</b>.</p>
+  <p class="sub">The more you sold, the bigger your slice of the wheel. Live spin <b>Sat, Dec 5 at 10:00 AM (AZ)</b>.</p>
 
   <div class="card" id="top">
     <div class="label" id="stageLabel">Spin starts in</div>
@@ -72,7 +72,7 @@
       <summary>How we keep it fair</summary>
       <ul class="rules">
         <li><b>Spots:</b> one spot on the wheel per sale an SA logged by text from the start of the promo through <b>11:59 PM AZ on Dec 4</b> (including sales logged before the Dec 4 board reset). Managers, owners and former employees aren't playing.</li>
-        <li><b>Numbered spots:</b> everyone is placed around the wheel alphabetically and their spots are numbered in a row, so every spot has its own number. More sales = a bigger slice = better odds (shown next to each name).</li>
+        <li><b>Numbered spots:</b> everyone is placed around the wheel alphabetically and their spots are numbered in a row, so every spot has its own number. More sales = a bigger slice = better odds (each person's chance is shown next to their name).</li>
         <li><b>Random number nobody controls:</b> at exactly 10:00:00 AM AZ every phone pulls the same public random number from the <a href="https://drand.love" style="color:var(--gold)">drand</a> randomness beacon (round <span id="roundNo"></span>), run by universities and companies around the world. Nobody — not Jake, not Christie, not this website — can know or change it ahead of time.</li>
         <li><b>The math:</b> winning spot = SHA-256(random number + player-list fingerprint) turned into a number, mod total spots, + 1. The wheel is then spun to stop on that spot. Every phone does the same math, so everyone sees the same spin and the same winner.</li>
         <li><b>One winner.</b> No redraws.</li>
@@ -166,10 +166,9 @@
       <div class="row ${winner && winner !== p ? 'out' : ''} ${winner === p ? 'win' : ''}">
         <span class="dot" style="background:${p.color}"></span>
         <span class="nm">${winner === p ? '🏆 ' : ''}${p.name}</span>
-        <span class="ct">${p.entries}</span>
         <span class="od">${(p.entries / total * 100).toFixed(1)}%</span>
       </div>`).join('');
-    $('totLine').textContent = `${people.length} players · ${total} spots`;
+    $('totLine').textContent = `${people.length} players`;
     $('fpLine').textContent = `list ID ${fingerprint.slice(0, 8)}`;
     const final = Date.now() > Date.parse(CUTOFF) || TEST;
     const s = $('listStatus');
@@ -252,12 +251,12 @@
     $('under').textContent = '';
     $('stageLabel').textContent = 'Winner 🎉';
     $('count').innerHTML = `<span style="color:var(--gold)">${winner.name}</span>`;
-    $('headline').innerHTML = `wins the Four Seasons massage! 💆‍♀️<br><span style="color:var(--muted);font-weight:600;font-size:14px">${STUDIO[winner.code] || ''} · spot #${winSpot} of ${total} · had ${winner.entries} spot${winner.entries === 1 ? '' : 's'}</span>`;
+    $('headline').innerHTML = `wins the Four Seasons massage! 💆‍♀️<br><span style="color:var(--muted);font-weight:600;font-size:14px">${STUDIO[winner.code] || ''} · ${(winner.entries / total * 100).toFixed(1)}% chance to win</span>`;
     renderPlayers(winner);
     confetti();
     $('proof').innerHTML = `<p><b>Proof</b><br>drand round: ${beacon.round}<br>random number: <code>${beacon.randomness}</code><br>
       player-list fingerprint: <code>${fingerprint}</code><br>SHA-256(random|fingerprint): <code>${h}</code><br>
-      → mod ${total} + 1 = spot #${winSpot} → ${winner.name} (spots #${winner.from}–${winner.to})<br>
+      → winning spot #${winSpot} → ${winner.name}<br>
       Check the random number yourself: <code>${beacon.relay}/${CHAIN}/public/${beacon.round}</code></p>`;
   }
 
