@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SWTHZ Massage Raffle – Wheel Spin</title>
+<style>
+  :root { --bg:#0b0b0d; --panel:#16161a; --line:#26262c; --text:#f4f1ea; --muted:#8d8a85; --accent:#ff6a2b; --gold:#e8b64c; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif; color:var(--text);
+    background:radial-gradient(900px 500px at 50% -10%, #2a1408 0%, var(--bg) 65%); overflow-x:hidden; }
+  main { max-width:560px; margin:0 auto; padding:20px 14px 40px; }
+  .brand { color:var(--accent); font-weight:800; letter-spacing:.35em; font-size:12px; }
+  h1 { font-size:28px; line-height:1.1; margin:6px 0 4px; font-weight:900; }
+  .sub { color:var(--muted); font-size:15px; margin:0 0 14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:16px; margin-bottom:12px; }
+  .label { color:var(--muted); font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; margin-bottom:8px; }
+  #top { text-align:center; }
+  #count { font-size:40px; font-weight:900; font-variant-numeric:tabular-nums; }
+  #headline { font-size:17px; font-weight:800; min-height:24px; margin-top:4px; }
+  #wheelWrap { position:relative; width:min(100%, 440px); aspect-ratio:1; margin:14px auto 4px; }
+  #wheel { width:100%; height:100%; display:block; border-radius:50%; box-shadow:0 0 0 6px #2e2e36, 0 10px 40px rgba(0,0,0,.6); }
+  #wheel.idle { animation:idle 40s linear infinite; }
+  @keyframes idle { to { transform:rotate(360deg); } }
+  #pointer { position:absolute; left:50%; top:-14px; width:0; height:0; margin-left:-16px; border-left:16px solid transparent; border-right:16px solid transparent;
+    border-top:34px solid var(--gold); filter:drop-shadow(0 3px 4px rgba(0,0,0,.6)); z-index:2; }
+  #hub { position:absolute; left:50%; top:50%; width:22%; height:22%; transform:translate(-50%,-50%); border-radius:50%; background:#0b0b0d;
+    border:3px solid var(--gold); display:flex; align-items:center; justify-content:center; font-weight:900; font-size:clamp(11px,3.2vw,15px); letter-spacing:.2em; color:var(--accent); }
+  #under { font-size:22px; font-weight:900; min-height:30px; margin-top:8px; }
+  .row { display:flex; align-items:center; gap:10px; padding:7px 2px; border-bottom:1px solid var(--line); font-size:15px; transition:opacity .4s, background .4s; }
+  .row:last-child { border-bottom:0; }
+  .dot { width:14px; height:14px; border-radius:50%; flex:0 0 auto; }
+  .row .nm { flex:1; } .row .ct { font-variant-numeric:tabular-nums; font-weight:800; min-width:48px; text-align:right; }
+  .row .od { color:var(--muted); font-size:12px; min-width:44px; text-align:right; }
+  .row.out { opacity:.35; }
+  .row.win { background:rgba(232,182,76,.14); border-radius:10px; } .row.win .nm, .row.win .ct { color:var(--gold); }
+  .status { display:inline-block; font-size:11px; font-weight:700; padding:3px 9px; border-radius:99px; margin-left:6px; letter-spacing:.08em; }
+  .status.live { background:#123d22; color:#5fd38a; } .status.final { background:#3d2e12; color:var(--gold); }
+  .foot { display:flex; justify-content:space-between; color:var(--muted); font-size:12px; margin-top:8px; }
+  details { color:var(--muted); font-size:13px; line-height:1.5; }
+  details summary { cursor:pointer; color:var(--text); font-weight:700; font-size:14px; }
+  code { font-size:11px; word-break:break-all; color:#cfc8bb; }
+  .rules li { margin-bottom:6px; }
+  .confetti { position:fixed; top:-20px; width:9px; height:14px; z-index:9; animation:fall linear forwards; pointer-events:none; }
+  @keyframes fall { to { transform:translateY(110vh) rotate(720deg); } }
+  .err { color:#ff8a8a; font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">SWTHZ</div>
+  <h1>Four Seasons Massage Wheel Spin 💆‍♀️</h1>
+  <p class="sub">Every sale = 1 spot on the wheel, so more sales = a bigger slice. Live spin <b>Sat, Dec 5 at 10:00 AM (AZ)</b>.</p>
+
+  <div class="card" id="top">
+    <div class="label" id="stageLabel">Spin starts in</div>
+    <div id="count">--:--:--</div>
+    <div id="headline"></div>
+    <div id="wheelWrap"><div id="pointer"></div><svg id="wheel" class="idle" viewBox="-100 -100 200 200"></svg><div id="hub">SWTHZ</div></div>
+    <div id="under"></div>
+  </div>
+
+  <div class="card">
+    <div class="label">Players <span class="status" id="listStatus">loading…</span></div>
+    <div id="players"></div>
+    <div class="foot"><span id="totLine"></span><span id="fpLine"></span></div>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>How we keep it fair</summary>
+      <ul class="rules">
+        <li><b>Spots:</b> one spot on the wheel per sale an SA logged by text from the start of the promo through <b>11:59 PM AZ on Dec 4</b> (including sales logged before the Dec 4 board reset). Managers, owners and former employees aren't playing.</li>
+        <li><b>Numbered spots:</b> everyone is placed around the wheel alphabetically and their spots are numbered in a row, so every spot has its own number. More sales = a bigger slice = better odds (shown next to each name).</li>
+        <li><b>Random number nobody controls:</b> at exactly 10:00:00 AM AZ every phone pulls the same public random number from the <a href="https://drand.love" style="color:var(--gold)">drand</a> randomness beacon (round <span id="roundNo"></span>), run by universities and companies around the world. Nobody — not Jake, not Christie, not this website — can know or change it ahead of time.</li>
+        <li><b>The math:</b> winning spot = SHA-256(random number + player-list fingerprint) turned into a number, mod total spots, + 1. The wheel is then spun to stop on that spot. Every phone does the same math, so everyone sees the same spin and the same winner.</li>
+        <li><b>One winner.</b> No redraws.</li>
+      </ul>
+      <div id="proof"></div>
+    </details>
+  </div>
+</main>
+<script>
+(function () {
+  const API = 'https://swthz-bf-8887.twil.io/scores';
+  const CUTOFF = '2026-12-05T06:59:59.999Z';            // 11:59:59 PM Dec 4, Arizona
+  const qs = new URLSearchParams(location.search);
+  // Start: 10:00:00 AM Dec 5, Arizona (UTC-7). ?test=SECONDS previews a spin that many seconds from now.
+  const TEST = qs.has('test') ? (parseInt(qs.get('test'), 10) || 20) : 0;
+  const DRAW_AT = TEST ? Date.now() + TEST * 1000 : Date.parse('2026-12-05T17:00:00Z');
+  const CHAIN = '52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971'; // drand quicknet, a round every 3 s
+  const GENESIS = 1692803367, PERIOD = 3;
+  const ROUND = Math.ceil((Math.ceil(DRAW_AT / 1000) - GENESIS) / PERIOD) + 1;
+  const RELAYS = ['https://api.drand.sh', 'https://api2.drand.sh', 'https://api3.drand.sh', 'https://drand.cloudflare.com'];
+
+  // Sales logged before the board reset on the morning of Dec 4 (rebuilt from the text log, which matched the board's 157 SA entries; Grace and Rylee removed).
+  const BEFORE_RESET = [
+    ['Alexa','SR',8],['Amelia','PV',4],['Ava','SR',22],['Brynleigh','SR',24],['Chloe','PV',2],['Emily','PV',4],['Emma','SR',7],
+    ['Hayla','PV',1],['Jade','CH',12],['Leah','CH',2],['Marie','CH',4],['Melissa','CH',21],['Reagan','CH',11],
+    ['Reece','CH',7],['Sydney G.','CH',3],['Sydney W.','SR',2],['Tomi','PV',11],
+  ];
+  const EXCLUDED = new Set(['Grace', 'Rylee']); // no longer with SWTHZ
+  const PALETTE = ['#e6194b','#3cb44b','#ffe119','#4363d8','#f58231','#911eb4','#46f0f0','#f032e6','#bcf60c','#fabebe','#008080','#e6beff','#9a6324','#fffac8','#aaffc3','#ffd8b1','#808080','#ffffff'];
+  const STUDIO = { PV: 'Paradise Valley', CH: 'Chandler', SR: 'Salt River' };
+  const $ = (id) => document.getElementById(id);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  $('roundNo').textContent = ROUND.toLocaleString();
+
+  let people = [], total = 0, fingerprint = '', started = false, angle = 0;
+
+  async function sha256Hex(s) {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+    return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function loadEntries() {
+    const r = await fetch(`${API}?raffle=1&before=${encodeURIComponent(CUTOFF)}&t=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error('entries unavailable');
+    const live = await r.json();
+    const map = new Map();
+    for (const [name, code, n] of BEFORE_RESET) map.set(name, { name, code, entries: n });
+    for (const p of live.people || []) {
+      const cur = map.get(p.name);
+      if (cur) cur.entries += p.entries; else map.set(p.name, { name: p.name, code: p.code, entries: p.entries });
+    }
+    people = [...map.values()].filter((p) => p.entries > 0 && !EXCLUDED.has(p.name))
+      .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+    let t = 0;
+    people.forEach((p, i) => { p.from = t + 1; t += p.entries; p.to = t; p.color = PALETTE[i] || `hsl(${Math.round(i * 137.5) % 360}, 80%, 60%)`; });
+    total = t;
+    fingerprint = await sha256Hex(people.map((p) => `${p.name}:${p.entries}`).join('|'));
+    drawWheel(); renderPlayers();
+  }
+
+  // Spots are laid out clockwise from 12 o'clock: spot k covers [(k-1), k) * 360/total degrees
+  function drawWheel() {
+    const R = 98, svg = $('wheel');
+    const pt = (deg, r) => { const a = (deg - 90) * Math.PI / 180; return [(r * Math.cos(a)).toFixed(3), (r * Math.sin(a)).toFixed(3)]; };
+    let html = '';
+    for (const p of people) {
+      const a0 = (p.from - 1) / total * 360, a1 = p.to / total * 360, large = a1 - a0 > 180 ? 1 : 0;
+      const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R);
+      html += people.length === 1 ? `<circle r="${R}" fill="${p.color}"/>`
+        : `<path d="M0 0 L${x0} ${y0} A${R} ${R} 0 ${large} 1 ${x1} ${y1} Z" fill="${p.color}" stroke="#0b0b0d" stroke-width="0.6"/>`;
+      const span = a1 - a0;
+      if (span >= 7) {
+        const mid = (a0 + a1) / 2, [lx, ly] = pt(mid, 60), size = Math.min(9, 3 + span / 5);
+        const dark = ['#ffe119','#bcf60c','#46f0f0','#fabebe','#e6beff','#fffac8','#aaffc3','#ffd8b1','#ffffff'].includes(p.color);
+        html += `<text x="${lx}" y="${ly}" transform="rotate(${mid - 90} ${lx} ${ly})" text-anchor="middle" dominant-baseline="middle"
+          font-size="${size.toFixed(1)}" font-weight="800" font-family="-apple-system,Inter,sans-serif" fill="${dark ? '#111' : '#fff'}">${p.name}</text>`;
+      }
+    }
+    svg.innerHTML = html;
+  }
+
+  function nameAtPointer(rot) {
+    const deg = ((360 - (rot % 360)) % 360 + 360) % 360;      // wheel angle sitting under the pointer
+    const spot = Math.min(total, Math.floor(deg / 360 * total) + 1);
+    return people.find((p) => spot >= p.from && spot <= p.to);
+  }
+
+  function renderPlayers(winner) {
+    const rows = [...people].sort((a, b) => b.entries - a.entries || a.name.localeCompare(b.name));
+    $('players').innerHTML = rows.map((p) => `
+      <div class="row ${winner && winner !== p ? 'out' : ''} ${winner === p ? 'win' : ''}">
+        <span class="dot" style="background:${p.color}"></span>
+        <span class="nm">${winner === p ? '🏆 ' : ''}${p.name}</span>
+        <span class="ct">${p.entries}</span>
+        <span class="od">${(p.entries / total * 100).toFixed(1)}%</span>
+      </div>`).join('');
+    $('totLine').textContent = `${people.length} players · ${total} spots`;
+    $('fpLine').textContent = `list ID ${fingerprint.slice(0, 8)}`;
+    const final = Date.now() > Date.parse(CUTOFF) || TEST;
+    const s = $('listStatus');
+    s.textContent = final ? 'final' : 'still counting until 11:59 PM AZ';
+    s.className = 'status ' + (final ? 'final' : 'live');
+  }
+
+  async function fetchRound() {
+    for (const base of RELAYS) {
+      try {
+        const r = await fetch(`${base}/${CHAIN}/public/${ROUND}`, { cache: 'no-store' });
+        if (r.ok) { const j = await r.json(); if (j.randomness) return { ...j, relay: base }; }
+      } catch (e) { /* try next relay */ }
+    }
+    return null;
+  }
+
+  function confetti() {
+    const colors = ['#ff6a2b', '#e8b64c', '#f4f1ea', '#5fd38a', '#ff9ec4'];
+    for (let i = 0; i < 120; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti'; c.style.left = Math.random() * 100 + 'vw'; c.style.background = colors[i % colors.length];
+      c.style.animationDuration = 2.5 + Math.random() * 2.5 + 's'; c.style.animationDelay = Math.random() * 1.2 + 's';
+      document.body.appendChild(c); setTimeout(() => c.remove(), 6500);
+    }
+  }
+
+  function currentRotation(el) {
+    const m = getComputedStyle(el).transform;
+    if (!m || m === 'none') return 0;
+    const v = m.match(/matrix\(([^)]+)\)/)[1].split(',').map(Number);
+    return (Math.atan2(v[1], v[0]) * 180 / Math.PI + 360) % 360;
+  }
+
+  async function runSpin() {
+    started = true;
+    const wheel = $('wheel');
+    $('stageLabel').textContent = 'Live';
+    $('count').textContent = '🎡';
+    $('headline').textContent = 'Getting the public random number…';
+    try { await loadEntries(); } catch (e) { /* keep the last list we loaded */ }
+    // freeze the idle rotation where it is
+    const start = currentRotation(wheel);
+    wheel.classList.remove('idle');
+    wheel.style.transform = `rotate(${start}deg)`;
+    let beacon = null;
+    for (let i = 0; i < 90 && !beacon; i++) { beacon = await fetchRound(); if (!beacon) await sleep(2000); }
+    if (!beacon) { $('headline').textContent = "Couldn't reach the random number service. Refresh in a minute."; started = false; return; }
+    const h = await sha256Hex(`${beacon.randomness}|${fingerprint}`);
+    const winSpot = Number(BigInt('0x' + h) % BigInt(total)) + 1;
+    const winner = people.find((p) => winSpot >= p.from && winSpot <= p.to);
+
+    // Land somewhere inside the winning spot (offset from the beacon too, so it looks natural)
+    const per = 360 / total;
+    const jitter = (parseInt(h.slice(-6), 16) / 0xffffff - 0.5) * per * 0.7;
+    const target = (winSpot - 0.5) * per + jitter;                    // wheel angle that must end under the pointer
+    const late = Date.now() - DRAW_AT > 5 * 60 * 1000;
+    const turns = late ? 3 : 9;
+    let finalRot = start + turns * 360 + ((360 - target - start) % 360 + 360) % 360;
+    const secs = late ? 4 : 14;
+
+    $('headline').textContent = '3…'; await sleep(900);
+    $('headline').textContent = '2…'; await sleep(900);
+    $('headline').textContent = '1…'; await sleep(900);
+    $('headline').textContent = 'Spinning! 🎡';
+    void wheel.offsetWidth;
+    wheel.style.transition = `transform ${secs}s cubic-bezier(.12,.62,.08,1)`;
+    wheel.style.transform = `rotate(${finalRot}deg)`;
+
+    // Live readout of whoever is under the pointer
+    const endAt = Date.now() + secs * 1000;
+    await new Promise((resolve) => {
+      (function loop() {
+        const p = nameAtPointer(currentRotation(wheel));
+        if (p) { $('under').textContent = p.name; $('under').style.color = p.color; }
+        if (Date.now() < endAt + 100) requestAnimationFrame(loop); else resolve();
+      })();
+    });
+
+    $('under').textContent = '';
+    $('stageLabel').textContent = 'Winner 🎉';
+    $('count').innerHTML = `<span style="color:var(--gold)">${winner.name}</span>`;
+    $('headline').innerHTML = `wins the Four Seasons massage! 💆‍♀️<br><span style="color:var(--muted);font-weight:600;font-size:14px">${STUDIO[winner.code] || ''} · spot #${winSpot} of ${total} · had ${winner.entries} spot${winner.entries === 1 ? '' : 's'}</span>`;
+    renderPlayers(winner);
+    confetti();
+    $('proof').innerHTML = `<p><b>Proof</b><br>drand round: ${beacon.round}<br>random number: <code>${beacon.randomness}</code><br>
+      player-list fingerprint: <code>${fingerprint}</code><br>SHA-256(random|fingerprint): <code>${h}</code><br>
+      → mod ${total} + 1 = spot #${winSpot} → ${winner.name} (spots #${winner.from}–${winner.to})<br>
+      Check the random number yourself: <code>${beacon.relay}/${CHAIN}/public/${beacon.round}</code></p>`;
+  }
+
+  function tick() {
+    if (started) return;
+    const ms = DRAW_AT - Date.now();
+    if (ms <= 0) { runSpin(); return; }
+    const s = Math.ceil(ms / 1000), d = Math.floor(s / 86400), hh = Math.floor(s % 86400 / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60;
+    $('count').textContent = (d ? d + 'd ' : '') + [hh, mm, ss].map((x) => String(x).padStart(2, '0')).join(':');
+    $('headline').textContent = ms < 60000 ? 'Get ready… 👀' : 'Find your slice 👇';
+  }
+
+  loadEntries().catch(() => { $('err').textContent = "Couldn't load entries — refresh to try again."; }).finally(() => {
+    tick(); setInterval(tick, 250);
+    setInterval(() => { if (!started && DRAW_AT - Date.now() > 30000) loadEntries().catch(() => {}); }, 60000);
+  });
+})();
+</script>
+</body>
+</html>
